@@ -1,0 +1,117 @@
+#include <Arduino.h>
+#include "dg7seg.hpp"
+
+// dg7seg.cpp - define it once here
+const unsigned char digits[] = {0x3F,0x06,0x5B,0x4F,0x66,0x6D,0x7D,0x07,0x7F,0x6F};
+void displaysetup(char pinA, char pinB, char pinC, char pinD, char pinE, char pinF, char pinG, char Dot, char D1, char D2, char D3, char D4) {
+  // pin setup
+  pinMode(pinA, OUTPUT);
+  pinMode(pinB, OUTPUT);
+  pinMode(pinC, OUTPUT);
+  pinMode(pinD, OUTPUT);
+  pinMode(pinE, OUTPUT);
+  pinMode(pinF, OUTPUT);
+  pinMode(pinG, OUTPUT);
+  pinMode(Dot,  OUTPUT);
+  pinMode(D1,   OUTPUT);
+  pinMode(D2,   OUTPUT);
+  pinMode(D3,   OUTPUT);
+  pinMode(D4,   OUTPUT);
+
+  // all digits off, all segments ON (common anode: 0 = on)
+  digitalWrite(D1,   0);
+  digitalWrite(D2,   0);
+  digitalWrite(D3,   0);
+  digitalWrite(D4,   0);
+  digitalWrite(pinA, 0);
+  digitalWrite(pinB, 0);
+  digitalWrite(pinC, 0);
+  digitalWrite(pinD, 0);
+  digitalWrite(pinE, 0);
+  digitalWrite(pinF, 0);
+  digitalWrite(pinG, 0);
+  digitalWrite(Dot,  0);
+
+  // show all segments on each digit one by one
+  for (int i = 0; i < 4; i++) {
+    // disable all digits first
+    digitalWrite(D1, 0);
+    digitalWrite(D2, 0);
+    digitalWrite(D3, 0);
+    digitalWrite(D4, 0);
+
+    // all segments ON (LOW = on for common anode)
+    digitalWrite(pinA, 0);
+    digitalWrite(pinB, 0);
+    digitalWrite(pinC, 0);
+    digitalWrite(pinD, 0);
+    digitalWrite(pinE, 0);
+    digitalWrite(pinF, 0);
+    digitalWrite(pinG, 0);
+    digitalWrite(Dot,  0);
+
+    // enable one digit
+    switch (i) {
+      case 0: digitalWrite(D1, 1); break;
+      case 1: digitalWrite(D2, 1); break;
+      case 2: digitalWrite(D3, 1); break;
+      case 3: digitalWrite(D4, 1); break;
+    }
+
+    delay(250);
+  }
+}
+void writedigit(char pinA, char pinB, char pinC, char pinD, char pinE, char pinF, char pinG, char Dot, unsigned char number) {
+  digitalWrite(pinA, !((number >> 0) & 1));  // bit 0
+  digitalWrite(pinB, !((number >> 1) & 1));  // bit 1
+  digitalWrite(pinC, !((number >> 2) & 1));  // bit 2
+  digitalWrite(pinD, !((number >> 3) & 1));  // bit 3
+  digitalWrite(pinE, !((number >> 4) & 1));  // bit 4
+  digitalWrite(pinF, !((number >> 5) & 1));  // bit 5
+  digitalWrite(pinG, !((number >> 6) & 1));  // bit 6
+  digitalWrite(Dot,  !((number >> 7) & 1));  // bit 7
+}
+void position(char D1, char D2, char D3, char D4, char position) {
+  // disable all digits first
+  //digitalWrite(D1, 0);
+  //digitalWrite(D2, 0);
+  //digitalWrite(D3, 0);
+  //digitalWrite(D4, 0);
+
+  // enable one digit
+  switch (position) {
+    case 1: digitalWrite(D1, 1); break;
+    case 2: digitalWrite(D2, 1); break;
+    case 3: digitalWrite(D3, 1); break;
+    case 4: digitalWrite(D4, 1); break;
+    default: break;
+  }
+}
+void multiplexor(char pinA, char pinB, char pinC, char pinD, char pinE, char pinF, char pinG, char Dot, char D1, char D2, char D3, char D4, int cislo){
+  // cycle through all 4 digits rapidly
+  digitalWrite(D1, 0);
+  digitalWrite(D2, 0);
+  digitalWrite(D3, 0);
+  digitalWrite(D4, 0);
+
+  writedigit(pinA, pinB, pinC, pinD, pinE, pinF, pinG, Dot, digits[(cislo / 1000) % 10]);
+  digitalWrite(D1, 1);
+  delayMicroseconds(2500);
+  digitalWrite(D1, 0);
+
+    
+  writedigit(pinA, pinB, pinC, pinD, pinE, pinF, pinG, Dot, digits[(cislo / 100) % 10]);
+  digitalWrite(D2, 1);
+  delayMicroseconds(2500);
+  digitalWrite(D2, 0);
+  
+  writedigit(pinA, pinB, pinC, pinD, pinE, pinF, pinG, Dot, digits[(cislo / 10) % 10]);
+  digitalWrite(D3, 1);
+  delayMicroseconds(2500);
+  digitalWrite(D3, 0);
+
+  writedigit(pinA, pinB, pinC, pinD, pinE, pinF, pinG, Dot, digits[(cislo / 1) % 10]);
+  digitalWrite(D4, 1);
+  delayMicroseconds(2500);
+  digitalWrite(D4, 0);
+}

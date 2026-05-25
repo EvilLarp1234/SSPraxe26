@@ -1,0 +1,51 @@
+#include <Arduino.h>
+#include <Keypad.h>
+#include "den2.hpp"
+#include "dg7seg.hpp"
+#include "morse.hpp"
+
+char pinA = 23;
+char pinB = 18;
+char pinC  = 32;
+char pinD = 33;
+char pinE = 25;
+char pinF = 22;
+char pinG = 14;
+char D1 = 13;
+char D2 = 21;
+char D3 = 19;
+char D4 = 5;
+char Dot = 27;
+char Button = 26;
+char Buzzer = 15;
+int cislo=0;
+int sek=1;
+int cps=1;
+
+
+
+mytimerClass myTimer;
+mytimerClass buttonTimer;
+
+void setup() {
+  displaysetup(pinA, pinB, pinC, pinD, pinE, pinF, pinG, Dot, D1, D2, D3, D4);
+  pinMode(Button,INPUT_PULLUP);
+  pinMode(Buzzer, OUTPUT);
+  digitalWrite(Buzzer,0);
+  // Set your pins and timing here, then call morseSetup()
+  morseConfig(
+    Button,    // buttonPin
+    D1,    // d1 (leftmost digit, the one that lights up)
+    D2,    // d2
+    D3,    // d3
+    D4,     // d4
+    300,   // dot threshold ms
+    1500   // letter gap ms
+  );
+
+  morseSetup();
+}
+
+void loop() {
+  morseTick();
+}
