@@ -74,7 +74,18 @@ static void _displayChar(char c) {
 
 // ── morseConfig ───────────────────────────────────────────────────────────────
 void morseConfig(char buttonPin, char d1, char d2, char d3, char d4,
-                 int dotThresholdMs, int letterGapMs) {
+                int dotThresholdMs, int letterGapMs) {
+/**
+ * Configures the Morse code decoder with pin assignments and timing thresholds.
+ * @param buttonPin       GPIO pin number for the input button (active LOW)
+ * @param d1              GPIO pin number for digit 1 (leftmost)
+ * @param d2              GPIO pin number for digit 2
+ * @param d3              GPIO pin number for digit 3
+ * @param d4              GPIO pin number for digit 4 (rightmost)
+ * @param dotThresholdMs  Maximum press duration (in ms) to be considered a dot
+ * @param letterGapMs     Minimum gap duration (in ms) after release to trigger decoding
+ * Note: The function does not initialize the pins; call morseSetup() after this to apply the configuration.  
+ */
   _buttonPin    = buttonPin;
   _d1           = d1;
   _d2           = d2;
@@ -86,6 +97,11 @@ void morseConfig(char buttonPin, char d1, char d2, char d3, char d4,
 
 // ── morseSetup ────────────────────────────────────────────────────────────────
 void morseSetup() {
+  /**
+   * Initializes the GPIO pins and performs a startup segment sweep.
+   * Note: Call morseConfig() before this to set custom pin assignments and timing thresholds
+
+   */
   pinMode(_d1, OUTPUT); digitalWrite(_d1, HIGH);  // enable leftmost digit
   pinMode(_d2, OUTPUT); digitalWrite(_d2, LOW);
   pinMode(_d3, OUTPUT); digitalWrite(_d3, LOW);
@@ -108,6 +124,14 @@ void morseSetup() {
 
 // ── morseTick ─────────────────────────────────────────────────────────────────
 void morseTick() {
+  /**
+   *  
+  * To be called frequently (e.g., in the main loop) to handle button state changes and timing for Morse code decoding.
+  * Detects button presses/releases, updates the Morse code buffer, and triggers decoding when appropriate.
+  * Note: The function relies on the timing of button presses and releases to determine dots/dashes and letter boundaries.
+  * Make sure to call this function often enough to avoid missing button events, especially if using short dot thresholds.
+  
+   */
   bool btnDown = (digitalRead(_buttonPin) == LOW);
   unsigned long now = millis();
 
